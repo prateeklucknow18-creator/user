@@ -1,0 +1,23 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { User } from './user.model';
+
+@Injectable({ providedIn: 'root' })
+export class UserService {
+  private baseUrl = 'http://localhost:8080/api/users';
+  constructor(private http: HttpClient) { }
+
+  private getAuthHeaders(): HttpHeaders {
+    const credentials = btoa('admin:admin123');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Basic ${credentials}`
+    });
+  }
+
+  getUsers(): Observable<User[]> { return this.http.get<User[]>(this.baseUrl, { headers: this.getAuthHeaders() }); }
+  postUser(user: User): Observable<User> { return this.http.post<User>(this.baseUrl, user, { headers: this.getAuthHeaders() }); }
+  updateUser(id: number, user: User): Observable<User> { return this.http.put<User>(`${this.baseUrl}/${id}`, user, { headers: this.getAuthHeaders() }); }
+  deleteUser(id: number): Observable<void> { return this.http.delete<void>(`${this.baseUrl}/${id}`, { headers: this.getAuthHeaders() }); }
+}
